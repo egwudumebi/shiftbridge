@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { apiClient, getApiErrorMessage, unwrapData } from '@/api/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { VerifiedBadge } from './VerifiedBadge';
+import { CameraCaptureModal } from './CameraCaptureModal';
 
 interface Verification {
   id: string;
@@ -58,6 +60,9 @@ export const WorkerVerificationFlow = () => {
   
   const [idDocument, setIdDocument] = useState<File | null>(null);
   const [selfieImage, setSelfieImage] = useState<File | null>(null);
+  const [selfiePreviewUrl, setSelfiePreviewUrl] = useState<string | null>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const selfieFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (user) {
@@ -361,32 +366,99 @@ export const WorkerVerificationFlow = () => {
               </div>
 
               <div className="space-y-2">
-                <Label>Selfie Photo</Label>
-                <div className="border-2 border-dashed rounded-lg p-6 text-center hover:border-primary transition-colors">
+                <div className="flex items-center justify-between">
+                  <Label>Selfie Photo</Label>
+                  {selfieImage && (
+                    <button
+                      type="button"
+                      onClick={() => setIsCameraOpen(true)}
+                      className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      Retake with camera
+                    </button>
+                  )}
+                </div>
+                <div
+                  onClick={() => {
+                    if (!selfieImage) {
+                      setIsCameraOpen(true);
+                    }
+                  }}
+                  className={cn(
+                    "border-2 border-dashed rounded-lg p-6 text-center transition-colors group",
+                    selfieImage
+                      ? "border-green-500/50 bg-green-50/30 dark:bg-green-950/20"
+                      : "hover:border-primary cursor-pointer hover:bg-muted/30"
+                  )}
+                >
+                  {selfieImage ? (
+                    <div className="space-y-3">
+                      {selfiePreviewUrl ? (
+                        <div className="relative mx-auto w-24 h-24 rounded-full overflow-hidden border-2 border-green-500 shadow-md">
+                          <img
+                            src={selfiePreviewUrl}
+                            alt="Selfie preview"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <CheckCircle2 className="h-8 w-8 mx-auto text-green-500" />
+                      )}
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{selfieImage.name}</p>
+                        <p className="text-xs text-muted-foreground">Selfie photo captured</p>
+                      </div>
+                      <div className="flex items-center justify-center gap-2 pt-1">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsCameraOpen(true);
+                          }}
+                          className="h-8 text-xs gap-1.5"
+                        >
+                          <Camera className="h-3.5 w-3.5" />
+                          Retake Photo
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 py-2">
+                      <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto group-hover:scale-105 transition-transform">
+                        <Camera className="h-6 w-6" />
+                      </div>
+                      <p className="text-sm font-medium text-foreground">Open Camera for Selfie</p>
+                      <p className="text-xs text-muted-foreground">
+                        Click to activate webcam and capture your face photo
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end pt-1">
                   <input
                     type="file"
                     accept="image/*"
-                    capture="user"
+                    ref={selfieFileInputRef}
                     className="hidden"
-                    id="selfie-upload"
-                    onChange={(e) => setSelfieImage(e.target.files?.[0] || null)}
+                    id="selfie-fallback-upload"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      if (file) {
+                        setSelfieImage(file);
+                        setSelfiePreviewUrl(URL.createObjectURL(file));
+                      }
+                    }}
                   />
-                  <label htmlFor="selfie-upload" className="cursor-pointer">
-                    {selfieImage ? (
-                      <div className="space-y-2">
-                        <CheckCircle2 className="h-8 w-8 mx-auto text-green-500" />
-                        <p className="text-sm font-medium">{selfieImage.name}</p>
-                        <p className="text-xs text-muted-foreground">Click to change</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <Camera className="h-8 w-8 mx-auto text-muted-foreground" />
-                        <p className="text-sm font-medium">Take or Upload Selfie</p>
-                        <p className="text-xs text-muted-foreground">
-                          Clear face photo
-                        </p>
-                      </div>
-                    )}
+                  <label
+                    htmlFor="selfie-fallback-upload"
+                    className="text-xs text-muted-foreground hover:text-foreground cursor-pointer flex items-center gap-1 transition-colors"
+                  >
+                    <Upload className="h-3 w-3" />
+                    Or upload from device
                   </label>
                 </div>
               </div>
@@ -528,6 +600,15 @@ export const WorkerVerificationFlow = () => {
           </CardContent>
         </Card>
       )}
+
+      <CameraCaptureModal
+        isOpen={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        onCapture={(file, previewUrl) => {
+          setSelfieImage(file);
+          setSelfiePreviewUrl(previewUrl);
+        }}
+      />
     </div>
   );
 };
