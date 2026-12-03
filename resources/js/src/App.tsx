@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MessageNotificationListener } from "@/components/notifications/MessageNotificationListener";
+import { SeoManager } from "@/components/seo/SeoManager";
 
 // Pages
 import Index from "./pages/Index";
@@ -86,6 +87,7 @@ const App = () => (
         <Sonner />
         <MessageNotificationListener />
         <BrowserRouter>
+          <SeoManager />
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<Index />} />

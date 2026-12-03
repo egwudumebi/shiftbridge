@@ -9,6 +9,7 @@ import { ArrowLeft, Calendar, User, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { applyDocumentSeo } from '@/lib/seo';
 
 interface BlogPostData {
   id: string;
@@ -44,6 +45,42 @@ const BlogPost = () => {
       fetchPost();
     }
   }, [slug]);
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    const origin = window.location.origin;
+    const canonical = `${origin}/blog/${slug ?? ''}`;
+
+    if (error || !post) {
+      applyDocumentSeo({
+        title: 'Post Not Found | ShiftBridge Blog',
+        description: 'The requested ShiftBridge blog article could not be found.',
+        canonical,
+        robots: 'noindex, follow',
+      });
+      return;
+    }
+
+    const plainContent = post.content ? post.content.replace(/[#*_`>\[\]]/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    const description = (post.excerpt && post.excerpt.trim()) || plainContent.slice(0, 160) || 'Read this article on the ShiftBridge Blog.';
+    const image = post.featured_image_url
+      ? post.featured_image_url.startsWith('http')
+        ? post.featured_image_url
+        : `${origin}/${post.featured_image_url.replace(/^\/+/, '')}`
+      : `${origin}/og-image.png`;
+
+    applyDocumentSeo({
+      title: `${post.title} | ShiftBridge Blog`,
+      description,
+      canonical,
+      robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+      image,
+      ogType: 'article',
+    });
+  }, [isLoading, error, post, slug]);
 
   if (isLoading) {
     return (
