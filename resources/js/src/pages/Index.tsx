@@ -1,14 +1,38 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Users, Briefcase, Shield, Zap, DollarSign, Clock, Star, CheckCircle } from 'lucide-react';
+import { ArrowRight, Users, Briefcase, Shield, Zap, DollarSign, Clock, CheckCircle, Target, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
-const stats = [
-  { value: '50K+', label: 'Active Workers' },
-  { value: '2,500+', label: 'Employers' },
-  { value: '1M+', label: 'Shifts Filled' },
-  { value: '98%', label: 'Satisfaction Rate' },
+const ambitions = [
+  {
+    value: '50K+',
+    label: 'Active Workers',
+    detail: 'Verified professionals ready for on-demand shifts',
+    icon: Users,
+    progress: 'w-1/3',
+  },
+  {
+    value: '2,500+',
+    label: 'Employers',
+    detail: 'Hospitality, retail & logistics teams staffed fast',
+    icon: Briefcase,
+    progress: 'w-2/5',
+  },
+  {
+    value: '1M+',
+    label: 'Shifts Filled',
+    detail: 'Reliable shift matches completed end-to-end',
+    icon: Zap,
+    progress: 'w-1/4',
+  },
+  {
+    value: '98%',
+    label: 'Satisfaction Rate',
+    detail: 'Quality benchmark across workers & businesses',
+    icon: CheckCircle,
+    progress: 'w-4/5',
+  },
 ];
 
 const features = [
@@ -74,8 +98,8 @@ const Index = () => {
         <div className="relative container mx-auto px-4 py-24 lg:py-32">
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/20 text-accent mb-6 animate-fade-in">
-              <Star className="w-4 h-4 fill-current" />
-              <span className="text-sm font-medium">Trusted by 50,000+ workers and 2,500+ employers</span>
+              <Sparkles className="w-4 h-4" />
+              <span className="text-sm font-medium">Built for the future of flexible shift work</span>
             </div>
             
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 animate-slide-up">
@@ -105,22 +129,63 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="mt-20 grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-4xl mx-auto">
-            {stats.map((stat, index) => (
-              <div 
-                key={stat.label} 
-                className="text-center animate-fade-in"
-                style={{ animationDelay: `${0.3 + index * 0.1}s` }}
-              >
-                <div className="text-3xl lg:text-4xl font-display font-bold text-accent mb-1">
-                  {stat.value}
+          {/* Our Ambition */}
+          <div className="mt-20 max-w-5xl mx-auto animate-fade-in" style={{ animationDelay: '0.25s' }}>
+            <div className="relative rounded-3xl border border-primary-foreground/15 bg-primary-foreground/[0.04] backdrop-blur-md p-6 sm:p-8 shadow-elevated overflow-hidden">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent" />
+              <div className="pointer-events-none absolute -top-24 right-10 h-48 w-48 rounded-full bg-accent/10 blur-3xl" />
+
+              <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cta/15 border border-cta/30 text-cta text-xs font-semibold uppercase tracking-wider mb-2">
+                    <Target className="w-3.5 h-3.5" />
+                    Our Ambition
+                  </div>
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-primary-foreground">
+                    The scale we&apos;re building toward
+                  </h2>
                 </div>
-                <div className="text-primary-foreground/60 text-sm">
-                  {stat.label}
-                </div>
+                <p className="text-sm text-primary-foreground/70 max-w-md">
+                  These are the milestones driving our roadmap—not our numbers today, but the future we&apos;re building with our early community.
+                </p>
               </div>
-            ))}
+
+              <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {ambitions.map((item, index) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="group rounded-2xl border border-primary-foreground/10 bg-primary-foreground/[0.05] p-5 text-left hover:border-accent/50 hover:bg-primary-foreground/[0.09] hover:-translate-y-0.5 transition-all duration-300"
+                      style={{ animationDelay: `${0.3 + index * 0.1}s` }}
+                    >
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="w-9 h-9 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center text-accent group-hover:shadow-glow transition-shadow">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-primary-foreground/10 text-primary-foreground/75 border border-primary-foreground/10">
+                          Goal
+                        </span>
+                      </div>
+
+                      <div className="text-3xl lg:text-4xl font-display font-bold text-gradient mb-1">
+                        {item.value}
+                      </div>
+                      <div className="font-display font-semibold text-primary-foreground text-sm mb-1">
+                        {item.label}
+                      </div>
+                      <p className="text-xs text-primary-foreground/65 leading-relaxed mb-4">
+                        {item.detail}
+                      </p>
+
+                      <div className="h-1 w-full rounded-full bg-primary-foreground/10 overflow-hidden">
+                        <div className={`h-full ${item.progress} rounded-full bg-gradient-to-r from-accent to-cta opacity-80`} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -61,8 +61,8 @@ const About = () => {
               what matters most—getting the job done.
             </p>
             <p className="text-muted-foreground text-lg">
-              Today, ShiftBridge has helped over 50,000 workers find opportunities and enabled 
-              2,500+ businesses to fill over 1 million shifts. And we're just getting started.
+              Our ambition is to empower 50,000+ workers to find flexible opportunities and help 
+              2,500+ businesses fill over 1 million shifts reliably—and we&apos;re just getting started.
             </p>
           </div>
         </div>
