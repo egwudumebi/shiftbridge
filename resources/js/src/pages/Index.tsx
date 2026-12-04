@@ -4,6 +4,30 @@ import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
+const shiftShowcase = [
+  {
+    src: '/images/shifts/hospitality-shift.jpg',
+    alt: 'Barista smiling behind a cafe espresso counter during a hospitality shift',
+    badge: 'Hospitality & Cafés',
+    role: 'Baristas, Servers & Kitchen Crew',
+    clipClass: 'md:[clip-path:url(#shift-slant-left)]',
+  },
+  {
+    src: '/images/shifts/retail-event-shift.jpg',
+    alt: 'Event and retail staff coordinator holding a tablet in a bright venue',
+    badge: 'Events & Retail',
+    role: 'Brand Ambassadors & Floor Staff',
+    clipClass: '',
+  },
+  {
+    src: '/images/shifts/warehouse-shift.jpg',
+    alt: 'Warehouse logistics worker wearing a yellow safety hard hat in a modern facility',
+    badge: 'Warehouse & Logistics',
+    role: 'Pickers, Loaders & Safety Crew',
+    clipClass: 'md:[clip-path:url(#shift-slant-right)]',
+  },
+];
+
 const ambitions = [
   {
     value: '50K+',
@@ -126,6 +150,50 @@ const Index = () => {
                   Hire Workers
                 </Button>
               </Link>
+            </div>
+          </div>
+
+          {/* Hero Shift Showcase (Angled 3-Panel Visual) */}
+          <div className="mt-14 max-w-5xl mx-auto animate-fade-in" style={{ animationDelay: '0.22s' }}>
+            <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+              <defs>
+                <clipPath id="shift-slant-left" clipPathUnits="objectBoundingBox">
+                  <path d="M 0,0.05 Q 0,0 0.055,0.012 L 0.945,0.205 Q 1,0.217 1,0.267 L 1,0.955 Q 1,1 0.945,1 L 0.055,1 Q 0,1 0,0.955 Z" />
+                </clipPath>
+                <clipPath id="shift-slant-right" clipPathUnits="objectBoundingBox">
+                  <path d="M 0,0.267 Q 0,0.217 0.055,0.205 L 0.945,0.012 Q 1,0 1,0.05 L 1,0.955 Q 1,1 0.945,1 L 0.055,1 Q 0,1 0,0.955 Z" />
+                </clipPath>
+              </defs>
+            </svg>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+              {shiftShowcase.map((card, idx) => (
+                <div
+                  key={card.badge}
+                  className={`group relative overflow-hidden rounded-2xl shadow-elevated ${card.clipClass} ${
+                    idx === 1 ? 'h-[360px] sm:h-[400px] md:h-[420px]' : 'h-[340px] sm:h-[380px] md:h-[400px]'
+                  }`}
+                >
+                  <img
+                    src={card.src}
+                    alt={card.alt}
+                    loading="eager"
+                    decoding="async"
+                    className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+                      idx === 2 ? 'object-center' : 'object-top'
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-left">
+                    <span className="inline-block px-3 py-1 rounded-full bg-accent/90 text-accent-foreground text-xs font-semibold mb-1.5 shadow-sm">
+                      {card.badge}
+                    </span>
+                    <p className="text-sm font-medium text-primary-foreground/95">
+                      {card.role}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
